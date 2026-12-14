@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+Compare.html
+measurements.json
+*.wav
+*.flac
+*.mp3
+*.mp4
+*.mov

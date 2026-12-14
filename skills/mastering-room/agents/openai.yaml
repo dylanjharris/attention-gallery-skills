@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mastering Room"
+  short_description: "Compare two mixes at matched loudness in a blind test"
+  default_prompt: "Use $mastering-room to compare my original mix and master at matched loudness with instant switching, section loops and a blind test."

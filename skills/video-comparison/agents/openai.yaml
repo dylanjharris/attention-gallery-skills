@@ -1,0 +1,4 @@
+interface:
+  display_name: "Video Comparison"
+  short_description: "Play two video cuts in sync and loop key scenes"
+  default_prompt: "Use $video-comparison to build a local side-by-side player for my two cuts with synchronized controls and loops around the changes."
