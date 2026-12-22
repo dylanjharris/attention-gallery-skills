@@ -15,13 +15,13 @@ Produce a recurring character that an image or video model can reproduce on dema
 - **Gates & spend.** Paid generation is always opt-in. At each gate, show the artifact, spend so far, and estimated cost of the next step, then wait for an explicit yes. Approval covers the next phase only.
 - **Asset versioning.** If the operator changes a frozen trait later, archive the prior version (for example under `archive/v1/`) and flag affected downstream panels for review rather than silently deleting previous work.
 - **Three strikes.** If the same panel or pose fails three times, stop rerolling. Report what fails and offer options: adjust one trait, switch generator, or drop that panel.
-- **Scope boundary.** This skill is for clearly adult or clearly fictional/nonhuman/stylized characters only. Do not build a character on a real person's likeness.
+- **Scope boundary.** This skill is for clearly adult or clearly fictional/nonhuman/stylized characters only. Do not build a character on a real person's likeness, and do not copy or reuse closed, creator-owned virtual artists (marked `CREATOR · ORIGINAL` on https://attention.gallery/characters) without the creator's explicit permission.
 
 ## Intake
 
 Ask in one message, one line each, only what the operator has not already answered. Offer a default for each. One short follow-up round at most.
 
-1. **Source**: original character (human, nonhuman, or stylized), an open-license persona (which one, with its official link), or existing art you own?
+1. **Source**: original character (human, nonhuman, or stylized), an open-license persona (browse open vs. creator-owned personas at https://attention.gallery/characters — e.g. Claudia [CC0] — with its official link), or existing art you own?
 2. **Look**: medium and style in a phrase (photoreal film, 2D animation, stylized 3D, clay, painterly).
 3. **Fixed traits**: what is already decided (apparent age/form, face or silhouette, eyes, hair/materials, one asymmetric signature detail, build, and any essential defining accessory)? I will propose the rest.
 4. **Tools & cap**: which image generators you have (for example Pixio, SlopCannon at https://slop.cc/, Midjourney, Nano Banana, GPT Image, or local ComfyUI), whether I can call them or you will run prompts, and your hard spend cap.
@@ -30,7 +30,7 @@ Ask in one message, one line each, only what the operator has not already answer
    - **Standard** (default): hero + 5 angles + 4 expressions.
    - **Production**: hero + 7 angles + 6 expressions + full-body wardrobe and prop plates.
 
-For an open-license persona, read the terms on its official page and record the license, attribution, and restrictions in `bible.md`. Use its official reference sheet as the identity source and confirm a clean hero crop at Gate 1.
+For an open-license persona, read the terms on its official page and record the license, attribution, and restrictions in `bible.md` — note that open character sheets often cover visual likeness/reference plates only while excluding original songs and music-video footage (for example, Mira Luxoria and Vera). Never reuse a closed `CREATOR · ORIGINAL` virtual artist without permission. Use the official reference sheet as the identity source and confirm a clean hero crop at Gate 1.
 
 Play the brief back in under 8 lines and wait for confirmation.
 

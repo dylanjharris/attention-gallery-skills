@@ -1,6 +1,8 @@
 """Smoke-test both offline review builders with disposable local media."""
 import ast
 import base64
+from fractions import Fraction
+import importlib.util
 import json
 from pathlib import Path
 import re
@@ -8,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 SKILLS = Path(__file__).resolve().parents[1] / 'skills'
 LABEL = "Track A & B </script> 🎵"
@@ -81,6 +84,22 @@ class Players(unittest.TestCase):
         self.build('mastering-room', '--original=' + dash.name, '--master', 'candidate.wav',
                    '--output', 'audio-dash')
         self.assertTrue((self.root / 'audio-dash' / 'Compare.html').is_file())
+        # Hot float sources (> 0 dBFS, e.g. loud Suno/Udio MP3 decodes) must auto-trim equally without clipping
+        render('-i', 'aevalsrc=1.15*sin(2*PI*330*t)|1.15*sin(2*PI*330*t):s=48000:d=2',
+               '-c:a', 'pcm_f32le', self.root / 'hot_orig.wav')
+        render('-i', 'aevalsrc=1.30*sin(2*PI*330*t)|1.30*sin(2*PI*330*t):s=48000:d=2',
+               '-c:a', 'pcm_f32le', self.root / 'hot_master.wav')
+        self.build('mastering-room', '--original', 'hot_orig.wav', '--master', 'hot_master.wav',
+                   '--output', 'audio-hot')
+        hot_data = json.loads((self.root / 'audio-hot/measurements.json').read_text())
+        self.assertLess(hot_data['headroom_trim_db'], -1.2)
+        self.assertLess(hot_data['original']['gain_db'], -1.2)
+        self.assertLess(hot_data['master']['gain_db'], hot_data['original']['gain_db'])
+        self.assertAlmostEqual(
+            hot_data['original']['matched_lufs'], hot_data['master']['matched_lufs'], delta=.1
+        )
+        self.assertLessEqual(hot_data['original']['matched_dbtp'], 0.0)
+        self.assertLessEqual(hot_data['master']['matched_dbtp'], 0.0)
         self.assertFalse((self.root / 'bad').exists())
 
     def test_video_comparison(self):
@@ -114,6 +133,38 @@ class Players(unittest.TestCase):
         self.build('video-comparison', '--left=' + dash_mp4.name, '--right', tall.name,
                    '--output', 'video-dash')
         self.assertTrue((self.root / 'video-dash' / 'Compare.html').is_file())
+        # Unspecified / zero sample_aspect_ratio ('0:1', 'N/A', '0:0', None) must normalize to 1:1
+        spec = importlib.util.spec_from_file_location(
+            'video_comparison_build', SKILLS / 'video-comparison' / 'scripts' / 'build.py'
+        )
+        vc_mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(vc_mod)
+        for bad_sar in ('0:1', 'N/A', '0:0', '', None, '-1:1'):
+            self.assertEqual(vc_mod.parse_sar(bad_sar), Fraction(1, 1))
+        self.assertEqual(vc_mod.parse_sar('4:3'), Fraction(4, 3))
+        for bad_sar, rot in (('0:1', 0), ('0:1', 90), ('N/A', 0)):
+            fake_payload = {
+                'streams': [{
+                    'codec_type': 'video',
+                    'codec_name': 'h264',
+                    'width': 1920,
+                    'height': 1080,
+                    'sample_aspect_ratio': bad_sar,
+                    'avg_frame_rate': '24/1',
+                    'r_frame_rate': '24/1',
+                    'duration': '5.0',
+                    'side_data_list': [{'rotation': rot}] if rot else [],
+                }],
+                'format': {'duration': '5.0'},
+            }
+            fake_proc = subprocess.CompletedProcess(
+                args=['ffprobe'], returncode=0,
+                stdout=json.dumps(fake_payload).encode('utf-8'), stderr=b''
+            )
+            with mock.patch.object(vc_mod.subprocess, 'run', return_value=fake_proc):
+                probed = vc_mod.probe(wide, 'left')
+            expected_ratio = (1080 / 1920) if rot == 90 else (1920 / 1080)
+            self.assertAlmostEqual(probed['ratio'], expected_ratio, places=4)
         self.assertFalse((self.root / 'bad-lbl').exists())
 
     def test_supply_chain_and_csp_invariants(self):

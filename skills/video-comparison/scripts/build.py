@@ -21,6 +21,17 @@ def label(value):
     return value.strip()
 
 
+def parse_sar(value):
+    text = str(value or "").strip()
+    if not text or text.upper() == "N/A":
+        return Fraction(1, 1)
+    try:
+        parsed = Fraction(text.replace(":", "/"))
+    except (ValueError, ZeroDivisionError):
+        return Fraction(1, 1)
+    return parsed if parsed > 0 else Fraction(1, 1)
+
+
 def probe(path, key):
     if not path.is_file() or path.suffix.lower() != ".mp4":
         raise ValueError(f"{key} must be a local MP4 file.")
@@ -37,9 +48,10 @@ def probe(path, key):
         video = next(s for s in data["streams"] if s.get("codec_type") == "video"
                      and not (s.get("disposition") or {}).get("attached_pic"))
         audio = [s for s in data["streams"] if s.get("codec_type") == "audio"]
-        width, height = video["width"], video["height"]
-        sar = video.get("sample_aspect_ratio") or "1:1"
-        ratio = width * Fraction(str(sar).replace(":", "/")) / height
+        width, height = int(video["width"]), int(video["height"])
+        if width <= 0 or height <= 0:
+            raise ValueError
+        ratio = width * parse_sar(video.get("sample_aspect_ratio")) / height
         if any((s.get("rotation") or 0) % 180 == 90 for s in (video.get("side_data_list") or [])):
             ratio = 1 / ratio
             width, height = height, width

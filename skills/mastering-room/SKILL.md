@@ -15,10 +15,11 @@ Let the listener judge the same performance at matched loudness. Keep production
 
 ## Build
 
-Run from this skill folder with Python 3, FFmpeg and FFprobe on PATH. Use a new output directory. Supply section starts in seconds from zero in ascending order. Each section ends at the next start or the end of the track. Omit all section flags for automatic divisions.
+Run from anywhere with Python 3, FFmpeg and FFprobe on PATH; use absolute paths (or paths relative to your current directory). Use a new output directory. Supply section starts in seconds from zero in ascending order. Each section ends at the next start or the end of the track. Omit all section flags for automatic divisions.
 
 ```sh
-python3 scripts/build.py --original mix.wav --master candidate.wav \
+python3 /path/to/skills/mastering-room/scripts/build.py \
+  --original /abs/path/mix.wav --master /abs/path/candidate.wav \
   --title "Track name" --subtitle "Mix review" \
   --section "0=Intro" --section "6.36=Bass drop" --section "22=Hook" \
   --output "$HOME/Music/listening-room"
@@ -28,7 +29,7 @@ Keep the [generator](scripts/build.py) and [template](assets/player.html) in the
 
 ## Listen and verify
 
-- Check both input and matched readings in `measurements.json`. The room applies a constant gain per track. The exported production files retain their original levels. Matching the full tracks preserves real local differences between sections.
+- Check both input and matched readings in `measurements.json`. The room applies a constant gain per track (and if either decoded source peaks above `0 dBFS` — common with hot MP3 downloads — automatically applies an equal headroom trim to both tracks so 24-bit FLAC review copies never clip while staying loudness-matched). The exported production files retain their original levels. Matching the full tracks preserves real local differences between sections.
 - Open the HTML file. Press **L** to enable looping and select a bass-heavy section. Press **A** and **B** as it plays. Both buffers must stay on one clock. Switching should crossfade quickly without restarting the transport. Try a second passage with a clear voice or instrument.
 - Pause first to avoid giving away a switch from a known mix. Turn on **Blind test**, play the loop, choose a version by ear, then reveal the labels. Confirm the active sound stays selected. Verify seek, loop wrap, replay and a phone-sized layout. Report playback checks separately from actual listening.
 - Return a link to the room and the measured loudness and peak differences. Describe what to listen for. Loudness alone cannot establish quality or loudspeaker safety. Keep the listener's choice, including a preference for the original.

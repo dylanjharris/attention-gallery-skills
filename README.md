@@ -21,7 +21,7 @@ Everything here is designed to be **read before you run it**:
 Always pin to a release tag (never a floating branch), confirm the checked-out commit SHA matches the 40-character commit SHA printed on [attention.gallery/methods](https://attention.gallery/methods), and read `scripts/build.py` and `assets/player.html` before executing locally:
 
 ```sh
-git clone --branch v1.0.0 --depth 1 https://github.com/dylanjharris/attention-gallery-skills.git
+git clone --branch v1.1.0 --depth 1 https://github.com/dylanjharris/attention-gallery-skills.git
 cd attention-gallery-skills
 git rev-parse HEAD
 shasum -a 256 -c SHA256SUMS
@@ -46,6 +46,10 @@ The test suite generates disposable synthetic media in a temporary directory, te
 - `mastering-room/scripts/build.py` stages temporary 48 kHz stereo float PCM (~23 MB per minute per track) in a hidden `.mastering-*` temp directory beside `--output`, renames the finished directory atomically on success, and cleans up automatically on error.
 - `video-comparison/scripts/build.py` copies supplied MP4s into a hidden `.video-review-*` temp directory beside `--output`, probes the staged copies (preventing probe/copy TOCTOU races), and renames the finished directory atomically on success.
 - Both builders resolve `ffmpeg` and `ffprobe` from your local `PATH`.
+
+## Support
+
+[attention.gallery](https://attention.gallery) is **100% fan-supported · zero ads · zero re-uploads · all views go straight to creators**. If these skills help your workflow, you can support the project at [attention.gallery/contribute](https://attention.gallery/contribute).
 
 ## License
 

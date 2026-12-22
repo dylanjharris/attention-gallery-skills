@@ -201,13 +201,25 @@ def build(args):
         cues = sections(args.section, frames)
         readings = {k: measure(v, raw=True) for k, v in pcm.items()}
         target = min(r[0] for r in readings.values())
+        base_gains = {k: round(target - r[0], 2) for k, r in readings.items()}
+        max_post_peak = max(r[2] + base_gains[k] for k, r in readings.items())
+        headroom_trim = math.ceil((max_post_peak + 0.1) * 100) / 100 if max_post_peak > 0 else 0.0
+        effective_target = target - headroom_trim
+        strategy = (
+            "Attenuate the louder mix with constant gain, plus equal headroom trim on both tracks to avoid FLAC clipping."
+            if headroom_trim > 0
+            else "Attenuate only the louder mix with constant gain."
+        )
         report = {"sample_rate": RATE, "channels": 2, "samples_per_channel": frames,
                   "duration_seconds": frames / RATE,
-                  "strategy": "Attenuate only the louder mix with constant gain.",
-                  "target_lufs": target,
+                  "strategy": strategy,
+                  "target_lufs": effective_target,
+                  "headroom_trim_db": 0.0 if headroom_trim == 0 else -headroom_trim,
                   "sections": [{"label": name, "start_seconds": t} for name, t in cues]}
         for key, (lufs, dbtp, peak) in readings.items():
-            gain = round(target - lufs, 2)
+            gain = round(base_gains[key] - headroom_trim, 2)
+            if gain == 0:
+                gain = 0.0
             if peak + gain > 0:
                 raise ValueError(f"{key} would clip in FLAC. Supply sources with more headroom.")
             encode(pcm[key], flacs[key], gain, frames)
